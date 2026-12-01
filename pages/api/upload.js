@@ -10,7 +10,7 @@ export default async function handle(req, res) {
   const session = await unstable_getServerSession(req, res, authOptions);
 
   const s3Client = new S3({
-    region: 'us-east-1',
+    region: process.env.S3_REGION || 'us-east-1',
     credentials: {
       accessKeyId: process.env.S3_ACCESS_KEY,
       secretAccessKey: process.env.S3_SECRET_ACCESS_KEY,
@@ -26,7 +26,7 @@ export default async function handle(req, res) {
     const fileInfo = files[type][0];
     const filename = fileInfo.path.split('/').slice(-1)[0];
     s3Client.upload({
-      Bucket: 'dawid-twitter-clone',
+      Bucket: process.env.S3_BUCKET,
       Body: fs.readFileSync(fileInfo.path),
       ACL: 'public-read',
       Key: filename,
